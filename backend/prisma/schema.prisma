@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  city        String
+  region      String
+  category    String
+  description String   @db.Text
+  imageUrl    String
+  priceFrom   Int
+  highlights  String[]
+  featured    Boolean  @default(false)
+  latitude    Float?   
+  longitude   Float?
+  createdAt   DateTime @default(now())
+}
