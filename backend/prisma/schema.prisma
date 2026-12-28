@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  engineType = "client"
 }
 
 datasource db {
@@ -8,28 +7,86 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Destination {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  name        String
-  city        String
-  region      String
-  category    String
-  description String   @db.Text
-  imageUrl    String
-  priceFrom   Int
-  highlights  String[]
-  featured    Boolean  @default(false)
-  latitude    Float?   
-  longitude   Float?
-  createdAt   DateTime @default(now())
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  password          String
+  name              String
+  role              String    @default("USER")
+  isEmailVerified   Boolean   @default(false)
+  verificationToken String?
+  preferences       String[]
+  savedDestinations String[]  @default([])
+  createdAt         DateTime  @default(now())
+  bookings          Booking[]
+  reviews           Review[]
 }
 
-model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  password     String
-  name         String
-  preferences  String[] // We will use this later for recommendations!
-  createdAt    DateTime @default(now())
+model Destination {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  name           String
+  city           String
+  region         String
+  category       String
+  description    String    @db.Text
+  itinerary      String[]
+  imageUrl       String
+  priceFrom      Int
+  highlights     String[]
+  featured       Boolean   @default(false)
+  latitude       Float?
+  longitude      Float?
+  transportGuide String?
+  createdAt      DateTime  @default(now())
+  bookings       Booking[]
+  reviews        Review[]
+}
+
+model Booking {
+  id            String         @id @default(cuid())
+  userId        String
+  destinationId String
+  date          DateTime
+  guests        Int
+  totalPrice    Int
+  paidAmount    Int            @default(0)
+  status        String         @default("PENDING")
+  createdAt     DateTime       @default(now())
+  user          User           @relation(fields: [userId], references: [id])
+  destination   Destination    @relation(fields: [destinationId], references: [id])
+  contributions Contribution[]
+}
+
+model Contribution {
+  id              String   @id @default(cuid())
+  bookingId       String
+  contributorName String
+  phone           String?
+  amount          Int
+  status          String   @default("PAID")
+  createdAt       DateTime @default(now())
+  booking         Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id            String      @id @default(cuid())
+  rating        Int
+  comment       String
+  userId        String
+  destinationId String
+  createdAt     DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id])
+  destination   Destination @relation(fields: [destinationId], references: [id])
+}
+
+model QuoteRequest {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  service   String
+  message   String   @db.Text
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
 }
